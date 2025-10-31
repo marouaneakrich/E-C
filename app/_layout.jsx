@@ -1,31 +1,43 @@
-import * as SystemUI from 'expo-system-ui';
-import * as NavigationBar from 'expo-navigation-bar';
-import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import React, { useState, useEffect } from 'react';
 import { Stack } from 'expo-router';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { StatusBar } from 'expo-status-bar';
+import { CartProvider } from '../context/CartContext'; // 1. Import
+import AnimatedSplash from '../components/AnimatedSplash';
 
-export default function Layout() {
+export default function RootLayout() {
+  const [isAppReady, setIsAppReady] = useState(false);
+const logo = require('../assets/logo.png');
   useEffect(() => {
-    SystemUI.setBackgroundColorAsync('#0C0F14');
-    NavigationBar.setBackgroundColorAsync('#000000');
-    NavigationBar.setButtonStyleAsync('light');
+    setTimeout(() => {
+      setIsAppReady(true);
+    }, 2500);
   }, []);
+
+  if (!isAppReady) {
+    return <AnimatedSplash  imageSource={logo} />
+  }
 
   return (
     <SafeAreaProvider>
-      <StatusBar style="light" backgroundColor="#0C0F14" translucent={false} />
-      <Stack
-        screenOptions={{
-          headerShown: false,
-          contentStyle: { backgroundColor: '#0C0F14' },
-          animation: 'slide_from_left',
-        }}
-      >
-        <Stack.Screen name="index" options={{ title: 'Home' }} />
-        <Stack.Screen name="menu" options={{ title: 'Menu', animation: 'slide_from_right' }} />
-        <Stack.Screen name="product/[id]" options={{ title: 'Product Detail' }} />
-      </Stack>
+      {/* 2. Provider MUST wrap everything */}
+      <CartProvider> 
+        <StatusBar style="light" />
+        <Stack screenOptions={{ headerShown: false }}>
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen
+            name="product/[id]"
+            options={{
+              presentation: 'modal',
+              animation: 'slide_from_bottom',
+              headerShown: true,
+              headerStyle: { backgroundColor: '#1C1C1E' },
+              headerTintColor: '#fff',
+              headerTitle: 'Product Details',
+            }}
+          />
+        </Stack>
+      </CartProvider>
     </SafeAreaProvider>
   );
 }
